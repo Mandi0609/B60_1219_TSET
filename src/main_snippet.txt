@@ -1,0 +1,119 @@
+int main(void)
+{
+	extern void dcache_deinit();
+	dcache_deinit();
+	C40_Ip_Status = C40_Ip_Init(&C40_Ip_InitCfg);
+	while(C40_IP_STATUS_SUCCESS != C40_Ip_Status);
+	
+	/* Set RMII configuration for EMAC in DCM module */
+//	IP_DCM_GPR->DCMRWF1 = (IP_DCM_GPR->DCMRWF1 & ~DCM_GPR_DCMRWF1_MAC_CONF_SEL_MASK) | DCM_GPR_DCMRWF1_MAC_CONF_SEL(0U);
+
+	/* Initialize all pins using the Port driver */
+	    Siul2_Port_Ip_PortStatusType Status_Init_Port = SIUL2_PORT_ERROR;
+	    Status_Init_Port = Siul2_Port_Ip_Init(NUM_OF_CONFIGURED_PINS_PortContainer_0_BOARD_InitPeripherals, g_pin_mux_InitConfigArr_PortContainer_0_BOARD_InitPeripherals);
+	    Siul2_Dio_Ip_WritePin(PHY_RST_PORT,PHY_RST_PIN,1);
+	    toggle_gpio_output(WDI_PORT,WDI_PIN);
+	    time_delay(1000);
+    /* Initialize Clock */
+    Clock_Ip_Init(Clock_Ip_aClockConfig);
+
+    /*  ʼPMC,رűֹ */
+	Power_Ip_Init(&Power_Ip_HwIPsConfigPB);
+//	Power_Ip_SetMode(&Power_Ip_aModeConfigPB[0]);
+
+    /* ʧܺAPIжϣϵж */
+    Rtc_Ip_DisableInterrupt(RTC_INST, RTC_IP_API_INTERRUPT);
+
+
+    getwakeup_once();
+
+PowerCtrlX(V3V3_EN,ON);
+	/* ʼж· */
+	IntCtrl_Ip_Init(&IntCtrlConfig_0);
+
+//	IntCtrl_Ip_InstallHandler(EMAC_1_IRQn, GMAC0_CH_TX_IRQHandler, NULL_PTR);
+//	IntCtrl_Ip_SetPriority(EMAC_1_IRQn, 8);
+//	IntCtrl_Ip_EnableIrq(EMAC_1_IRQn);
+//
+//	IntCtrl_Ip_InstallHandler(EMAC_2_IRQn, GMAC0_CH_RX_IRQHandler, NULL_PTR);
+//	IntCtrl_Ip_SetPriority(EMAC_2_IRQn, 7);
+//	IntCtrl_Ip_EnableIrq(EMAC_2_IRQn);
+//
+//	IntCtrl_Ip_InstallHandler(EMAC_0_IRQn, GMAC0_Common_IRQHandler, NULL_PTR);
+//	IntCtrl_Ip_SetPriority(EMAC_0_IRQn, 6);
+//	IntCtrl_Ip_EnableIrq(EMAC_0_IRQn);
+//
+//	Eth_T_EnableIRQs();
+//
+//	/* Initialize Os Interface */
+//		OsIf_Init(NULL_PTR);
+//
+//	/* Initialize and enable the GMAC module */
+//	Gmac_Ip_Init(INST_GMAC_0, &Gmac_0_ConfigPB);
+
+	/* Initialize Ethernet Phy */
+//	Eth_T_InitPhys();
+
+
+
+//        IntCtrl_Ip_InstallHandler(HSE_MU0_RX_IRQn, &Mu_Ip_Mu0_OredRx_Isr, NULL_PTR);
+//        IntCtrl_Ip_InstallHandler(HSE_MU0_ORED_IRQn, &Mu_Ip_Mu0_OredGP_Isr, NULL_PTR);
+        //Hse_Ip_RegisterGenericCallback(0, 0xFFFFFFFFF, Hse_Mu0_GP_Callback);
+
+//        IntCtrl_Ip_EnableIrq(HSE_MU0_RX_IRQn);
+//        IntCtrl_Ip_EnableIrq(HSE_MU0_ORED_IRQn);
+//    	IntCtrl_Ip_ConfigIrqRouting(&intRouteConfig);
+
+	Rm_Init(NULL_PTR);
+
+//        hse_init();
+
+	/* ʼDMA */
+	Dma_Ip_Init(&Dma_Ip_xDmaInitPB);
+	/* ʼDMAж */
+	IntCtrl_Ip_InstallHandler(DMATCD4_IRQn, Dma0_Ch4_IRQHandler, NULL_PTR);
+	IntCtrl_Ip_EnableIrq(DMATCD4_IRQn);
+	IntCtrl_Ip_InstallHandler(DMATCD5_IRQn, Dma0_Ch5_IRQHandler, NULL_PTR);
+	IntCtrl_Ip_EnableIrq(DMATCD5_IRQn);
+
+	IntCtrl_Ip_InstallHandler(DMATCD2_IRQn, Dma0_Ch2_IRQHandler, NULL_PTR);
+	IntCtrl_Ip_EnableIrq(DMATCD2_IRQn);
+	IntCtrl_Ip_InstallHandler(DMATCD3_IRQn, Dma0_Ch3_IRQHandler, NULL_PTR);
+	IntCtrl_Ip_EnableIrq(DMATCD3_IRQn);
+	
+
+	    IntCtrl_Ip_InstallHandler(EMAC_1_IRQn, GMAC0_CH_TX_IRQHandler, NULL_PTR);
+	    	IntCtrl_Ip_SetPriority(EMAC_1_IRQn, 8);
+	    	IntCtrl_Ip_EnableIrq(EMAC_1_IRQn);
+	    	IntCtrl_Ip_InstallHandler(EMAC_2_IRQn, GMAC0_CH_RX_IRQHandler, NULL_PTR);
+	    	IntCtrl_Ip_SetPriority(EMAC_2_IRQn, 7);
+	    	IntCtrl_Ip_EnableIrq(EMAC_2_IRQn);
+	    	IntCtrl_Ip_InstallHandler(EMAC_0_IRQn, GMAC0_Common_IRQHandler, NULL_PTR);
+	    	IntCtrl_Ip_SetPriority(EMAC_0_IRQn, 6);
+	    	IntCtrl_Ip_EnableIrq(EMAC_0_IRQn);
+	    	Eth_T_EnableIRQs();
+
+	    	/* Initialize Os Interface */
+	    		OsIf_Init(NULL_PTR);
+	    		IP_DCM_GPR->DCMRWF1 |= 0x80;
+	    	/* Initialize and enable the GMAC module */
+	    	Gmac_Ip_Init(INST_GMAC_0, &Gmac_0_ConfigPB);
+	    	Gmac_Ip_EnableMDIO(0, FALSE, 100000000UL);
+
+
+	    	//vlan config
+	    	{
+	    		Gmac_Ip_VlanConfigType gmac_0_vlanConfig = {
+	    				/* .enDoubleVlan = */ TRUE,
+	    				/* .enSvlan = */ TRUE,
+	    				/* .outerVlanIns = */ GMAC_VLAN_TAG_INSERTION,
+	    				/* .innerVlanIns = */ GMAC_VLAN_TAG_DELETION,
+	    				/* .outerVlanStrip = */ GMAC_VLAN_TAG_STRIP_IF_FILTER_PASS,
+	    				/* .innerVlanStrip = */ GMAC_VLAN_TAG_STRIP_IF_FILTER_PASS,
+	    		};
+
+	     		Gmac_Ip_VlanRxFilterType gmac_0_vlanRxFilterConfig = {
+	    		/* .enInnerVlanMatch = */ FALSE,
+	    		/* .enSvlanMatch = */ FALSE,
+	    		/* .disVlanTypeMatch = */ FALSE,
+	    		/* .enInverseMatch = */ FALSE,
